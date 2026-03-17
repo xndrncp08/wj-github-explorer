@@ -11,7 +11,7 @@ import RepoCard from "../components/RepoCard.vue";
 import { useFavorites } from "../composables/useFavorites";
 
 //Favorites
-const { isFavorite, toggleFavorite } = useFavorites()
+const { isFavorite, toggleFavorite } = useFavorites();
 
 // State
 
@@ -56,33 +56,60 @@ async function handleSearch() {
 
 /**
  * Toggles a repo's favorite status via the useFavorites composable.
- * @param {Object} repo - GitHub repo object 
+ * @param {Object} repo - GitHub repo object
  */
 function handleFavorite(repo) {
-  toggleFavorite(repo)
-  console.log('favorites:', isFavorite(repo) ? 'added' : 'removed', repo.full_name)
+  toggleFavorite(repo);
+  console.log(
+    "favorites:",
+    isFavorite(repo) ? "added" : "removed",
+    repo.full_name,
+  );
 }
 </script>
 
 <template>
-  <div>
-    <!-- Search input and trigger -->
-    <input v-model="query" type="text" placeholder="Search repositories..." />
-    <button :disabled="loading" @click="handleSearch">
-      {{ loading ? "Searching..." : "Search" }}
-    </button>
+  <div class="flex flex-col gap-8">
+    <!-- Search bar -->
+    <div class="flex gap-3">
+      <input
+        v-model="query"
+        type="text"
+        placeholder="Search repositories..."
+        @keyup.enter="handleSearch"
+        class="w-full rounded-md border border-gray-700 bg-gray-900 px-4 py-2 text-sm text-gray-100 placeholder-gray-500 outline-none focus:border-blue-500 transition-colors"
+      />
+      <button
+        :disabled="loading"
+        @click="handleSearch"
+        class="rounded-md bg-blue-600 px-5 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50 transition-colors"
+      >
+        {{ loading ? "Searching..." : "Search" }}
+      </button>
+    </div>
 
-    <!--Error State-->
-    <p v-if="error">{{ error }}</p>
+    <!-- Error state -->
+    <p v-if="error" class="text-sm text-red-400">{{ error }}</p>
 
-    <!--Empty State-->
-    <p v-if="!loading && results.length === 0 && !error">No resuls yet</p>
+    <!-- Empty state -->
+    <p
+      v-if="!loading && results.length === 0 && !error"
+      class="text-sm text-gray-500"
+    >
+      Search for a GitHub repository to get started.
+    </p>
 
-    <!--Raw Results-->
-    <ul v-if="results.length > 0">
-      <li v-for="repo in results" :key="repo.id">
-        <RepoCard :repo="repo" @toggle-favorite="handleFavorite" />
-      </li>
-    </ul>
+    <!-- Results grid -->
+    <div
+      v-if="results.length > 0"
+      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+    >
+      <RepoCard
+        v-for="repo in results"
+        :key="repo.id"
+        :repo="repo"
+        @toggle-favorite="handleFavorite"
+      />
+    </div>
   </div>
 </template>

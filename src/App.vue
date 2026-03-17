@@ -6,8 +6,14 @@
 
 <script setup>
 import { RouterView } from 'vue-router'
+import NavBar from './components/NavBar.vue';
 </script>
 
 <template>
-  <RouterView />
+  <div class="min-h-screen w-full bg-gray-950 text-gray-100">
+    <NavBar />
+    <main class="p-6">
+      <RouterView />
+    </main>
+  </div>
 </template>
