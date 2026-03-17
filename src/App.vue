@@ -10,9 +10,9 @@ import NavBar from './components/NavBar.vue';
 </script>
 
 <template>
-  <div class="min-h-screen w-full bg-gray-950 text-gray-100">
+  <div class="min-h-screen w-full bg-gray-950">
     <NavBar />
-    <main class="p-6">
+    <main class="px-6 pt-24 pb-10">
       <RouterView />
     </main>
   </div>

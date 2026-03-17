@@ -13,13 +13,24 @@ const { favorites, toggleFavorite } = useFavorites()
 </script>
 
 <template>
-  <div class="flex flex-col gap-8">
-    <h1 class="text-xl font-semibold text-gray-100">Saved Repositories</h1>
+  <div class="mx-auto max-w-7xl">
+
+    <!-- Page header -->
+    <div class="mb-8 pt-8">
+      <h1 class="text-2xl font-bold text-gray-100 sm:text-3xl">Saved Repositories</h1>
+      <p class="mt-1 text-sm text-gray-500">
+        {{ favorites.length }} {{ favorites.length === 1 ? 'repository' : 'repositories' }} saved
+      </p>
+    </div>
 
     <!-- Empty state -->
-    <p v-if="favorites.length === 0" class="text-sm text-gray-500">
-      No favorites saved yet. Search for repositories and save them here.
-    </p>
+    <div
+      v-if="favorites.length === 0"
+      class="flex flex-col items-center gap-3 py-20 text-center"
+    >
+      <p class="text-sm text-gray-400">No favorites saved yet.</p>
+      <p class="text-xs text-gray-600">Search for repositories and click Save to add them here.</p>
+    </div>
 
     <!-- Favorites grid -->
     <div
