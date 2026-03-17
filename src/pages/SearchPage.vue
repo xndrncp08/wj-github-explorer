@@ -8,6 +8,10 @@ Pagination and filtering will be added in a later pass
 import { ref } from "vue";
 import { searchRepositories } from "../services/github";
 import RepoCard from "../components/RepoCard.vue";
+import { useFavorites } from "../composables/useFavorites";
+
+//Favorites
+const { isFavorite, toggleFavorite } = useFavorites()
 
 // State
 
@@ -48,6 +52,15 @@ async function handleSearch() {
   } finally {
     loading.value = false;
   }
+}
+
+/**
+ * Toggles a repo's favorite status via the useFavorites composable.
+ * @param {Object} repo - GitHub repo object 
+ */
+function handleFavorite(repo) {
+  toggleFavorite(repo)
+  console.log('favorites:', isFavorite(repo) ? 'added' : 'removed', repo.full_name)
 }
 </script>
 
