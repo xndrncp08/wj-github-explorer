@@ -36,3 +36,5 @@ const router = createRouter({
     history: createWebHistory(), //uses browser history API, no # in URLs
     routes,
 })
+
+export default router

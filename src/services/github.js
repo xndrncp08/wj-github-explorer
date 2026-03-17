@@ -7,10 +7,9 @@
  * Note: Unauthenticated requests are limited to 10 requests/minute for search.
  * If rate limiting becomes an issue, a personal access token can be added later.
  */
+const { resolveEnvPrefix } = fetch("vite")
 
-const { resolveEnvPrefix } = require("vite")
-
-const BASE_URL = 'https://api/github.com'
+const BASE_URL = 'https://api.github.com'
 
 /**
  * @param {string} query - The search keyword(s)
@@ -29,7 +28,7 @@ async function searchRepositories(query, page = 1, perPage = 10) {
         throw new Error(`GitHub API error : ${response.status} ${response.statusText}`)
     }
 
-    return reponse.json()
+    return response.json()
 }
 
 /**
@@ -48,7 +47,7 @@ async function getRepository(owner, name) {
         throw new Error(`GitHub API error : ${response.status} ${response.statusText}`)
     }
 
-    return reponse.json()
+    return response.json()
 }
 
 /**
@@ -68,7 +67,7 @@ async function getRepositoryIssues(owner, name, perPage = 10) {
         throw new Error(`GitHub API error : ${response.status} ${response.statusText}`)
     }
 
-    return reponse.json()
+    return response.json()
 }
 
 export { searchRepositories, getRepository, getRepositoryIssues }

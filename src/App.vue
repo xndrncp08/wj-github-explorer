@@ -1,13 +1,12 @@
-<script setup lang="ts">
-import { R } from 'vue-router/dist/router-CWoNjPRp.mjs';
-
-</script>
-
 <!--
-App.vue
-Root Component. Renders the current routes via <RouterView />
-Navifation, layout, and shell UI will be added here later.
+  App.vue
+  Root component. Renders the current route via <RouterView />.
+  Navigation, layout, and shell UI will be added here later.
 -->
+
+<script setup>
+import { RouterView } from 'vue-router'
+</script>
 
 <template>
   <RouterView />
