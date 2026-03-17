@@ -7,6 +7,7 @@ Pagination and filtering will be added in a later pass
 <script setup>
 import { ref } from "vue";
 import { searchRepositories } from "../services/github";
+import RepoCard from "../components/RepoCard.vue";
 
 // State
 
@@ -31,7 +32,7 @@ const error = ref(null);
  */
 
 async function handleSearch() {
-    console.log('query:', query.value)
+  console.log("query:", query.value);
   if (!query.value.trim()) return;
 
   loading.value = true;
@@ -64,10 +65,10 @@ async function handleSearch() {
     <!--Empty State-->
     <p v-if="!loading && results.length === 0 && !error">No resuls yet</p>
 
-    <!--Raw Results (temp, will replace with a component)-->
+    <!--Raw Results-->
     <ul v-if="results.length > 0">
       <li v-for="repo in results" :key="repo.id">
-        {{ repo.full_name }} — ⭐ {{ repo.stargazers_count }}
+        <RepoCard :repo="repo" @toggle-favorite="handleFavorite" />
       </li>
     </ul>
   </div>

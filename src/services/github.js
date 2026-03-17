@@ -64,7 +64,7 @@ async function getRepositoryIssues(owner, name, perPage = 10) {
     const response = await fetch(`${BASE_URL}/repos/${owner}/${name}/issues?state=open&per_page=${perPage}`)
 
         if (!response.ok) {
-        throw new Error(`GitHub API error : ${response.status} ${response.statusText}`)
+        throw new Error(`GitHub API error : ${response.status} ${response.statusText}`) //thows in an error if API couldnt be reached
     }
 
     return response.json()
