@@ -9,6 +9,7 @@ import { ref } from "vue";
 import { searchRepositories } from "../services/github";
 import RepoCard from "../components/RepoCard.vue";
 import { useFavorites } from "../composables/useFavorites";
+import { useDebounce } from "../composables/useDebounce";
 
 //Favorites
 const { isFavorite, toggleFavorite } = useFavorites();
@@ -54,6 +55,8 @@ async function handleSearch() {
   }
 }
 
+const debounceSearch = useDebounce(handleSearch, 400);
+
 /**
  * Toggles a repo's favorite status via the useFavorites composable.
  * @param {Object} repo - GitHub repo object
@@ -76,7 +79,7 @@ function handleFavorite(repo) {
         v-model="query"
         type="text"
         placeholder="Search repositories..."
-        @keyup.enter="handleSearch"
+        @input="debounceSearch"
         class="w-full rounded-md border border-gray-700 bg-gray-900 px-4 py-2 text-sm text-gray-100 placeholder-gray-500 outline-none focus:border-blue-500 transition-colors"
       />
       <button
