@@ -1,136 +1,156 @@
 <!--
   SearchPage.vue
-  Route: /
-  Responsible for: keyword input, triggering GitHub search, displaying results.
-  Pagination and filtering will be added in a later pass.
+  Acts as the orchestrator — manages all search state and delegates
+  UI rendering to child components
+  Notes:
+  - Search is debounced (400ms) to avoid firing on every keystroke
+  - Pagination uses "Load More" — results are appended, not replaced
+  - Favorites state is managed by useFavorites composable (singleton)
 -->
 
 <script setup>
-import { ref } from 'vue'
-import { searchRepositories } from '../services/github'
-import RepoCard from '../components/RepoCard.vue'
-import { useFavorites } from '../composables/useFavorites'
-import { useDebounce } from '../composables/useDebounce'
+import { ref } from "vue";
+import { searchRepositories } from "../services/github";
+import { useFavorites } from "../composables/useFavorites";
+import { useDebounce } from "../composables/useDebounce";
+import SearchBar from "../components/SearchBar.vue";
+import EmptyState from "../components/EmptyState.vue";
+import SearchResults from "../components/SearchResults.vue";
 
-// Favorites
-const { isFavorite, toggleFavorite } = useFavorites()
+// Pull toggleFavorite from the shared favorites composable
+const { toggleFavorite } = useFavorites();
 
-// State
-/** @type {import('vue').Ref<string>} The current search input value */
-const query = ref('')
+//Pagination State
+/** @type {import('vue').Ref<number>} Tracks which page we're on — resets to 1 on new search */
+const currentPage = ref(1);
+
+/** @type {import('vue').Ref<boolean>} True when loaded results < total_count from API */
+const hasMore = ref(false);
+
+/** @type {import('vue').Ref<boolean>} True while a load more request is in flight */
+const loadingMore = ref(false);
+
+//Search State
+/** @type {import('vue').Ref<string>} The current search query */
+const query = ref("");
 
 /** @type {import('vue').Ref<Array>} Results returned from the GitHub API */
-const results = ref([])
+const results = ref([]);
 
-/** @type {import('vue').Ref<number>} Total results count from GitHub API */
-const totalCount = ref(0)
+/** @type {import('vue').Ref<number>} Total result count returned by GitHub */
+const totalCount = ref(0);
 
-/** @type {import('vue').Ref<boolean>} True while the API request is in flight */
-const loading = ref(false)
+/** @type {import('vue').Ref<boolean>} True while the initial search request is in flight */
+const loading = ref(false);
 
-/** @type {import('vue').Ref<string|null>} Holds error message if request fails */
-const error = ref(null)
+/** @type {import('vue').Ref<string|null>} Holds error message if any request fails */
+const error = ref(null);
 
 // Methods
-
 /**
- * Triggered on form submit or debounced input.
- * Calls the GitHub search API and stores results in state.
+ * Fires a fresh search against the GitHub API.
+ * Always resets to page 1 and clears previous results.
+ * Triggered by SearchBar's @search emit.
+ * @param {string} value - search query from SearchBar
  */
-async function handleSearch() {
-  if (!query.value.trim()) return
+async function handleSearch(value) {
+  // Accept value from SearchBar emit or use existing query
+  if (value !== undefined) query.value = value;
+  if (!query.value.trim()) return;
 
-  loading.value = true
-  error.value = null
-  results.value = []
+  // Reset pagination and results for every new search
+  currentPage.value = 1;
+  loading.value = true;
+  error.value = null;
+  results.value = [];
 
   try {
-    const data = await searchRepositories(query.value)
-    results.value = data.items
-    totalCount.value = data.total_count
+    const data = await searchRepositories(query.value, currentPage.value);
+    results.value = data.items;
+    totalCount.value = data.total_count;
+
+    hasMore.value = results.value.length < data.total_count; // Show Load More only if there are more results than what we loaded
   } catch (err) {
-    error.value = err.message
+    error.value = err.message;
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
 /**
- * Toggles a repo's favorite status via the useFavorites composable.
- * @param {Object} repo - GitHub repo object
+ * Loads the next page and appends to existing results.
+ * Triggered by SearchResults' @load-more emit.
  */
-function handleFavorite(repo) {
-  toggleFavorite(repo)
+async function loadMore() {
+  currentPage.value++; // advance to the next page before fetching
+  loadingMore.value = true;
+
+  try {
+    const data = await searchRepositories(query.value, currentPage.value);
+    results.value = [...results.value, ...data.items]; // Spread existing results + new page into a new array
+
+    hasMore.value = results.value.length < data.total_count; // Re-check if there are still more results after this load
+  } catch (err) {
+    error.value = err.message;
+  } finally {
+    loadingMore.value = false;
+  }
 }
 
-/** Debounced version of handleSearch — fires 400ms after the user stops typing */
-const debouncedSearch = useDebounce(handleSearch, 400)
+/**
+ * Debounced wrapper — updates query and fires search 400ms after typing stops.
+ */
+const debouncedSearch = useDebounce((value) => {
+  query.value = value;
+  handleSearch();
+}, 400);
 </script>
 
 <template>
   <div class="mx-auto max-w-7xl">
-
-    <!-- Hero search area -->
+    <!-- Hero area — centered heading and SearchBar component -->
     <div class="mb-8 flex flex-col items-center gap-4 pt-8 text-center">
-      <h1 class="text-2xl font-bold text-gray-100 sm:text-3xl">Search GitHub Repositories</h1>
-      <p class="text-sm text-gray-500">Find and save your favorite open source projects</p>
+      <h1>Search GitHub Repositories</h1>
+      <p class="text-sm text-gray-500">
+        Find and save your favorite open source projects
+      </p>
 
-      <!-- Search bar -->
-      <div class="flex w-full max-w-2xl gap-2">
-        <input
-          v-model="query"
-          type="text"
-          placeholder="Search repositories..."
-          @input="debouncedSearch"
-          @keyup.enter="handleSearch"
-          class="w-full rounded-md border border-gray-700 bg-gray-900 px-4 py-2.5 text-sm text-gray-100 placeholder-gray-500 outline-none focus:border-blue-500 transition-colors"
-        />
-        <button
-          :disabled="loading"
-          @click="handleSearch"
-          class="rounded-md bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50 transition-colors whitespace-nowrap"
-        >
-          {{ loading ? 'Searching...' : 'Search' }}
-        </button>
-      </div>
+      <!-- SearchBar emits @search on button click/Enter-->
+      <SearchBar
+        :loading="loading"
+        @search="handleSearch"
+        @update:query="debouncedSearch"
+      />
     </div>
 
     <!-- Error state -->
     <p v-if="error" class="mb-4 text-sm text-red-400">{{ error }}</p>
 
-    <!-- Results count -->
-    <p v-if="results.length > 0" class="mb-4 text-xs text-gray-500">
-      Showing {{ results.length }} of {{ totalCount.toLocaleString() }} results for
-      <span class="text-gray-300">"{{ query }}"</span>
-    </p>
-
-    <!-- Empty state -->
-    <div
+    <!-- Idle empty state-->
+    <EmptyState
       v-if="!loading && results.length === 0 && !error && !query"
-      class="flex flex-col items-center gap-2 py-20 text-center"
-    >
-      <p class="text-sm text-gray-500">Enter a keyword above to search repositories.</p>
-    </div>
+      type="idle"
+    />
 
     <!-- No results state -->
-    <div
+    <EmptyState
       v-if="!loading && results.length === 0 && !error && query"
-      class="flex flex-col items-center gap-2 py-20 text-center"
-    >
-      <p class="text-sm text-gray-400">No results found for <span class="text-gray-200">"{{ query }}"</span></p>
-    </div>
+      type="no-results"
+      :query="query"
+    />
 
-    <!-- Results grid -->
-    <div
+    <!--
+      handles the grid, count label, and Load More button.
+    -->
+    <SearchResults
       v-if="results.length > 0"
-      class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-    >
-      <RepoCard
-        v-for="repo in results"
-        :key="repo.id"
-        :repo="repo"
-        @toggle-favorite="handleFavorite"
-      />
-    </div>
+      :results="results"
+      :total-count="totalCount"
+      :query="query"
+      :has-more="hasMore"
+      :loading-more="loadingMore"
+      @load-more="loadMore"
+      @toggle-favorite="toggleFavorite"
+    />
   </div>
 </template>
