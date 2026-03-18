@@ -5,9 +5,9 @@
 
 import { createRouter, createWebHistory } from "vue-router";
 
-import SearchPage from "../pages/SearchPage.vue";
-import RepoDetailPage from "../pages/RepoDetailPage.vue";
-import FavoritesPage from "../pages/FavoritesPage.vue";
+import SearchPage from "../pages/SearchPage/SearchPage.vue";
+import RepoDetailPage from "../pages/RepoDetailPage/RepoDetailPage.vue";
+import FavoritesPage from "../pages/FavoritesPage/FavoritesPage.vue";
 
 const routes = [
   {

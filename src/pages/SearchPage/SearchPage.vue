@@ -10,12 +10,12 @@
 
 <script setup>
 import { ref } from "vue";
-import { searchRepositories } from "../services/github";
-import { useFavorites } from "../composables/useFavorites";
-import { useDebounce } from "../composables/useDebounce";
-import SearchBar from "../components/SearchBar.vue";
-import EmptyState from "../components/EmptyState.vue";
-import SearchResults from "../components/SearchResults.vue";
+import { searchRepositories } from "../../services/github";
+import { useFavorites } from "../../composables/useFavorites";
+import { useDebounce } from "../../composables/useDebounce";
+import SearchBar from '../../components/search/SearchBar.vue'
+import EmptyState from '../../components/search/EmptyState.vue'
+import SearchResults from '../../components/search/SearchResults.vue'
 
 // Pull toggleFavorite from the shared favorites composable
 const { toggleFavorite } = useFavorites();

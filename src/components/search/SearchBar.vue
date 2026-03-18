@@ -4,7 +4,7 @@
   Used on: SearchPage
 
   Props:
-    - loading (Boolean): disables the button while a search is in flight
+    - loading: disables the button while a search is in flight
 
   Emits:
     - search: emitted when the button is clicked or Enter is pressed

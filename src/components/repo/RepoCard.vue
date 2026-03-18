@@ -12,7 +12,7 @@
 
 <script setup>
 import { RouterLink } from "vue-router";
-import { useFavorites } from "../composables/useFavorites";
+import { useFavorites } from '../../composables/useFavorites'
 import { Star, GitFork, Clock } from "lucide-vue-next";
 
 const { isFavorite, toggleFavorite } = useFavorites();

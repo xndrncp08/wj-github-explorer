@@ -11,8 +11,8 @@
 -->
 
 <script setup>
-import RepoCard from '../components/RepoCard.vue'
-import { useFavorites } from '../composables/useFavorites'
+import RepoCard from '../../components/repo/RepoCard.vue'
+import { useFavorites } from '../../composables/useFavorites'
 import { Bookmark } from 'lucide-vue-next'
 
 // Pull favorites array and toggle function from the shared composable

@@ -6,7 +6,7 @@
 
 <script setup>
 import { RouterView } from 'vue-router'
-import NavBar from './components/NavBar.vue';
+import NavBar from './components/layout/NavBar.vue'
 </script>
 
 <template>

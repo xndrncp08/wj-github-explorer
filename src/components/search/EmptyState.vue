@@ -4,16 +4,16 @@
   Used on: SearchPage
 
   Props:
-    - type (String): 'idle' | 'no-results'
-    - query (String): the current search query (used in no-results message)
+    - type: 'idle' | 'no-results'
+    - query: the current search query (used in no-results message)
 -->
 
 <script setup>
 defineProps({
   /**
    * Controls which message is shown:
-   * - 'idle'       → user hasn't searched yet
-   * - 'no-results' → search returned zero results
+   * - 'idle'       - user hasn't searched yet
+   * - 'no-results' - search returned zero results
    */
   type: {
     type: String,

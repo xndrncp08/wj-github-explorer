@@ -13,7 +13,7 @@
 <script setup>
 import { ref, onMounted } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { getRepository, getRepositoryIssues } from "../services/github";
+import { getRepository, getRepositoryIssues } from "../../services/github";
 import {
   Star,
   GitFork,
@@ -25,11 +25,9 @@ import {
   CircleDot,
 } from "lucide-vue-next";
 
-// useRoute gives access to :owner and :name params from the URL
-const route = useRoute();
+const route = useRoute(); // useRoute gives access to :owner and :name params from the URL
 
-// useRouter allows programmatic navigation (e.g. going back)
-const router = useRouter();
+const router = useRouter(); // useRouter allows programmatic navigation (e.g. going back)
 
 // State
 
@@ -70,11 +68,9 @@ async function fetchRepoData() {
     repo.value = repoData;
     issues.value = issuesData;
   } catch (err) {
-    // Any failed request sets the error state and hides the content
-    error.value = err.message;
+    error.value = err.message; // Any failed request sets the error state and hides the content
   } finally {
-    // Always runs — ensures loading spinner is removed
-    loading.value = false;
+    loading.value = false; // Always runs — ensures loading spinner is removed
   }
 }
 
