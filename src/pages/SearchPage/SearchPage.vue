@@ -110,7 +110,7 @@ const debouncedSearch = useDebounce((value) => {
   <div class="mx-auto max-w-7xl">
     <!-- Hero area — centered heading and SearchBar component -->
     <div class="mb-8 flex flex-col items-center gap-4 pt-8 text-center">
-      <h1>Search GitHub Repositories</h1>
+      <h1 class="text-2xl sm:text-4xl">Search GitHub Repositories</h1>
       <p class="text-sm text-gray-500">
         Find and save your favorite open source projects
       </p>
